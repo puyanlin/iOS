@@ -499,6 +499,12 @@ public extension Domain {
         Domain.controlScreenDomains.contains(self)
     }
 
+    /// Whether tapping this domain's entities on the watch opens a live view of them (a camera's
+    /// stream) rather than executing or reading anything.
+    var hasWatchLiveView: Bool {
+        Domain.watchLiveViewDomains.contains(self)
+    }
+
     /// Whether tapping this domain's entities always presents the domain's own confirmation
     /// (e.g. lock), so the per-item "require confirmation" setting has no effect.
     var hasBuiltInConfirmation: Bool {
@@ -593,6 +599,13 @@ public extension Domain {
         .vacuum,
     ]
 
+    /// Domains the watch opens a live view of: tapping a camera plays its stream instead of running
+    /// or reading anything. Kept apart from `controlScreenDomains`, which CarPlay follows too and
+    /// which stands for a screen of controls, not of video.
+    static let watchLiveViewDomains: [Domain] = [
+        .camera,
+    ]
+
     /// Domains a spoken command can reach, kept to what people actually name out loud.
     ///
     /// Deliberately absent: locks and sirens, where a misheard phrase has real consequences;
@@ -644,10 +657,11 @@ public extension Domain {
     ]
 
     /// Everything the user can put on the watch home screen: the runnable domains, the display-only
-    /// sensor ones, and the domains that open a control screen. This is the filter every watch
-    /// picker and the watch database mirror use; `watchSupported` alone stays the list of domains
-    /// the watch can execute with a single tap.
+    /// sensor ones, the domains that open a control screen, and the ones that open a live view. This
+    /// is the filter every watch picker and the watch database mirror use; `watchSupported` alone
+    /// stays the list of domains the watch can execute with a single tap.
     static let watchAddable: [Domain] = watchSupported + watchDisplayOnly + controlScreenDomains
+        + watchLiveViewDomains
 
     /// Display order of the watch area screens' controllable entities, most commonly used domains
     /// first, covering every watch-runnable domain. Domains not listed sort last.
@@ -658,6 +672,7 @@ public extension Domain {
         .cover,
         .climate,
         .fan,
+        .camera,
         .vacuum,
         .scene,
         .script,

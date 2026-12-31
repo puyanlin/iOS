@@ -34,12 +34,14 @@ struct EntityAddToDestinationOptionsProviderTests {
     }
 
     /// Once an entity is chosen, a destination that has no row to draw it in drops out: the watch and
-    /// CarPlay each render a fixed set of domains, and a camera is in neither.
+    /// CarPlay each render a fixed set of domains, and a media player is in neither. A camera is in
+    /// the watch's alone.
     @Test("A destination that cannot show the entity is not offered")
     func aDestinationThatCannotShowTheEntityIsNotOffered() {
         guard #available(iOS 17.0, *) else { return }
         withCatalyst(false) {
-            #expect(EntityAddToDestinationOptionsProvider.destinations(showing: "camera.porch").isEmpty)
+            #expect(EntityAddToDestinationOptionsProvider.destinations(showing: "media_player.porch").isEmpty)
+            #expect(EntityAddToDestinationOptionsProvider.destinations(showing: "camera.porch") == [.appleWatch])
             #expect(
                 EntityAddToDestinationOptionsProvider.destinations(showing: "light.kitchen")
                     .contains(.appleWatch)
@@ -52,7 +54,9 @@ struct EntityAddToDestinationOptionsProviderTests {
     func theMacToolbarTakesAnything() {
         guard #available(iOS 17.0, *) else { return }
         withCatalyst(true) {
-            #expect(EntityAddToDestinationOptionsProvider.destinations(showing: "camera.porch") == [.macToolbar])
+            #expect(
+                EntityAddToDestinationOptionsProvider.destinations(showing: "media_player.porch") == [.macToolbar]
+            )
         }
     }
 

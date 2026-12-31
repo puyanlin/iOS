@@ -202,11 +202,11 @@ struct MagicItemCustomizationView: View {
             }
         }
         // A watch sensor is only displayed — tapping it opens its details screen and runs nothing,
-        // so there is no action to confirm. Neither does an area entry, which opens the area's
-        // entities.
+        // so there is no action to confirm. Neither does a camera on the watch, which plays its
+        // stream, nor an area entry, which opens the area's entities.
         if !Self.skipsConfirmation(context: context, item: viewModel.item),
            viewModel.item.type != .area,
-           !(context == .watch && viewModel.item.isWatchDisplayOnly) {
+           !(context == .watch && (viewModel.item.isWatchDisplayOnly || viewModel.item.isWatchLiveView)) {
             Section {
                 Toggle(L10n.MagicItem.RequireConfirmation.title, isOn: .init(get: {
                     viewModel.item.customization?.requiresConfirmation ?? false

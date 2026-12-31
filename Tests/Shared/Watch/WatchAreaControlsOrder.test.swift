@@ -24,7 +24,14 @@ struct WatchAreaControlsOrderTests {
     }
 
     @Test func everyRunnableWatchDomainIsListed() {
-        let runnable = Set(Domain.watchSupported + Domain.controlScreenDomains)
+        let runnable = Set(Domain.watchSupported + Domain.controlScreenDomains + Domain.watchLiveViewDomains)
         #expect(Set(Domain.watchAreaControlsOrder) == runnable)
+    }
+
+    @Test func camerasSortWithTheControlsPeopleUseMost() {
+        let cameraIndex = Domain.watchAreaControlsSortIndex(for: .camera)
+
+        #expect(cameraIndex < Domain.watchAreaControlsSortIndex(for: .scene))
+        #expect(cameraIndex < Domain.watchAreaControlsOrder.count)
     }
 }

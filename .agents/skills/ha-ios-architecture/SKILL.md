@@ -115,6 +115,17 @@ The watch has sessions of its own, one for each server. It never uses the iPhone
 - **A watch from before keeps working** with the iPhone's session until the person signs in, and is reminded (`SignInReminder`: daily on the watch, weekly on the iPhone). Do not remove the shared session, or stop sending tokens to the watch, before that migration is given an end.
 - The simulators cannot carry WatchConnectivity messages between an iPhone and a watch (`appconduitd` is missing), so the flow needs real devices, or a stand-in for `WCSessionProtocol`.
 
+## Cameras on the Apple Watch
+
+A camera is an item of the watch's home like any other (`Domain.watchLiveViewDomains`). Its screen is the picture every entity with one gets (`WatchEntityScreenBuilder.picture()`), marked `isLive`, and the watch app plays the camera's stream over it (`Sources/WatchApp/Home/Camera`, `WatchCameraLiveView`, handed to `WatchEntityScreenView` as `live`). The picture is what shows until the stream has its first frame, and a tap switches between the stream covering the screen and showing whole.
+
+- **The same cascade as the phone**: `CameraStreamPlan` and `CameraPlayerPlayback` live in `Sources/Shared/Common/Camera` and decide the players and their order on every platform. A player the platform cannot run is left out of the plan (`CameraPlayerType.supportedOnThisPlatform`).
+- **WebRTC cannot run on watchOS**, so the watch plays HLS and then the MJPEG proxy. The media goes over UDP sockets and the signaling over the server's WebSocket, and watchOS refuses both to an app that is not in a call or playing audio (TN3135); no WebRTC build has a watchOS slice either. The simulator allows such connections, so it proves nothing about them.
+- **There is no `camera/capabilities` on the watch** (a WebSocket command). `stream_camera` over the webhook, which the HLS player sends anyway, says whether the camera has an HLS stream.
+- **HLS is skipped for a server behind a client certificate or a security exception**: watchOS has no `AVAssetResourceLoader` to fetch the stream with the app's session, so such a server goes straight to MJPEG, which `MJPEGStreamer` loads itself (`WatchCameraStream.hlsURL`).
+- **A stream cannot be handed to the iPhone** the way a request can (`WatchRequestRelay`): it arrives on the watch, at the URL the watch resolves for the server.
+- **When nothing plays**, `WatchCameraStreamErrorView` is the error state of the iPhone's camera notification (`NotificationErrorViewController`), in its words, with what each method said behind "Show details" (`WatchCameraStream.failureDetails`).
+
 Cards never call the server: they hand a `DashboardActionRequest` to the `DashboardContext`, so the whole tree renders from `DashboardPreviewFixtures` in a preview.
 
 Inside the feature, `NativeHomeViewModel` only puts pieces together, and each piece has one job: `NativeHomeLoader` asks the server, `NativeHomeServerData` holds what it answered (and builds the strategies' snapshot from it), `NativeHomeRouter` knows where the user is and what is presented (the stack, the sheets, the alerts) and decides where a tap or a link leads, `NativeHomeFrontend` stands where the web frontend would for the app coordinator, `DashboardServerClient` answers what cards ask of the server (history, logbook, forecasts, pictures, toggles and actions), and `NativeHomeCache` keeps a copy for the next launch.

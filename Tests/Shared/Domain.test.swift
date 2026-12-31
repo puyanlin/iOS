@@ -487,6 +487,26 @@ struct MagicItemWatchDisplayOnlyTests {
     }
 }
 
+struct MagicItemWatchLiveViewTests {
+    @Test func cameraEntitiesOpenALiveView() {
+        let camera = MagicItem(id: "camera.front_door", serverId: "1", type: .entity)
+        #expect(camera.isWatchLiveView)
+        #expect(!camera.isWatchDisplayOnly)
+    }
+
+    @Test func otherItemsDoNot() {
+        let light = MagicItem(id: "light.kitchen", serverId: "1", type: .entity)
+        #expect(!light.isWatchLiveView)
+
+        let sensor = MagicItem(id: "sensor.temperature", serverId: "1", type: .entity)
+        #expect(!sensor.isWatchLiveView)
+
+        // Only entity items can open a live view — the item type decides, not the id's domain.
+        let script = MagicItem(id: "camera.front_door", serverId: "1", type: .script)
+        #expect(!script.isWatchLiveView)
+    }
+}
+
 struct DomainFeatureSupportTests {
     @Test func carPlaySupportedMembership() {
         let expected: Set<Domain> = [
@@ -565,15 +585,47 @@ struct DomainFeatureSupportTests {
         }
     }
 
-    @Test func watchAddableIsRunnablePlusDisplayOnlyPlusControlScreen() {
-        #expect(Domain.watchAddable == Domain.watchSupported + Domain.watchDisplayOnly + Domain.controlScreenDomains)
+    @Test func watchLiveViewMembership() {
+        let expected: Set<Domain> = [.camera]
+        #expect(Set(Domain.watchLiveViewDomains) == expected, "Domain.watchLiveViewDomains membership changed")
+        for domain in Domain.allCases {
+            #expect(
+                domain.hasWatchLiveView == expected.contains(domain),
+                "hasWatchLiveView mismatch for Domain.\(domain)"
+            )
+        }
+    }
+
+    @Test func watchLiveViewDomainsAreNeitherRunnableNorDisplayOnlyNorControlScreen() {
+        // A live-view domain's tap plays its stream; an action, the sensor details screen or a
+        // control screen competing for the same tap would be ambiguous.
+        for domain in Domain.watchLiveViewDomains {
+            #expect(!domain.isActionable, "Domain.\(domain) has a live view but also an action")
+            #expect(!domain.isWatchDisplayOnly, "Domain.\(domain) has a live view but is display-only")
+            #expect(!domain.hasControlScreen, "Domain.\(domain) has a live view but also a control screen")
+        }
+    }
+
+    @Test func liveViewDomainsStayOffCarPlay() {
+        // CarPlay follows `controlScreenDomains` and `carPlaySupported`; a camera in either would
+        // show up in its entity lists with nothing to open. Its cameras have a tab of their own.
+        for domain in Domain.watchLiveViewDomains {
+            #expect(!domain.isCarPlaySupported, "Domain.\(domain) has a watch live view but is listed for CarPlay")
+        }
+    }
+
+    @Test func watchAddableIsRunnablePlusDisplayOnlyPlusControlScreenPlusLiveView() {
+        #expect(
+            Domain.watchAddable == Domain.watchSupported + Domain.watchDisplayOnly + Domain.controlScreenDomains
+                + Domain.watchLiveViewDomains
+        )
         #expect(Set(Domain.watchSupported).isDisjoint(with: Set(Domain.watchDisplayOnly)))
         #expect(Set(Domain.watchSupported).isDisjoint(with: Set(Domain.controlScreenDomains)))
         #expect(Set(Domain.watchDisplayOnly).isDisjoint(with: Set(Domain.controlScreenDomains)))
         for domain in Domain.watchAddable {
             #expect(
-                domain.isActionable || domain.isWatchDisplayOnly || domain.hasControlScreen,
-                "Domain.\(domain) is addable to the watch but neither runnable, display-only, nor control-screen"
+                domain.isActionable || domain.isWatchDisplayOnly || domain.hasControlScreen || domain.hasWatchLiveView,
+                "Domain.\(domain) is addable to the watch but is not runnable, display-only, control-screen or live-view"
             )
         }
     }
@@ -593,6 +645,7 @@ struct DomainFeatureSupportTests {
             ("watchDisplayOnly", Domain.watchDisplayOnly),
             ("watchAddable", Domain.watchAddable),
             ("controlScreenDomains", Domain.controlScreenDomains),
+            ("watchLiveViewDomains", Domain.watchLiveViewDomains),
             ("sensorWidgetSupported", Domain.sensorWidgetSupported),
         ]
         for (name, group) in groups {

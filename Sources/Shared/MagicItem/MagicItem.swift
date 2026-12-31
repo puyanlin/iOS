@@ -81,6 +81,12 @@ public struct MagicItem: Codable, Equatable, Hashable {
         type == .entity && domain?.isWatchDisplayOnly == true
     }
 
+    /// True for items the watch opens a live view of — a camera entity, whose row plays its stream
+    /// instead of running anything.
+    public var isWatchLiveView: Bool {
+        type == .entity && domain?.hasWatchLiveView == true
+    }
+
     /// True for the item types that start an Assist session (a pipeline, or a written prompt) rather
     /// than calling a service.
     public var isAssist: Bool {

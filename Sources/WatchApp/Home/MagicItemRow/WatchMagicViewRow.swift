@@ -26,8 +26,8 @@ struct WatchMagicViewRow: View {
         // list): which button triggers them depends on the row variant below.
         Group {
             if viewModel.opensScreenOnTap {
-                // Locks, climate and vacuums: the whole row (icon included) opens their screen, in both
-                // layouts.
+                // Locks, climate, vacuums and cameras: the whole row (icon included) opens their screen,
+                // in both layouts.
                 Button {
                     viewModel.showDetails = true
                 } label: {

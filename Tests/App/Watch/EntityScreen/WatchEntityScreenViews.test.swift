@@ -55,6 +55,27 @@ struct WatchEntityScreenViewsTests {
         #expect(view(picture, recorder).dragOrigin == nil)
     }
 
+    /// What the watch app plays over a screen is only drawn over a camera's picture, and not over
+    /// one that cannot be reached.
+    @Test func onlyALivePictureIsPlayedOver() {
+        let recorder = Recorder()
+        let camera = WatchEntityScreen(content: .picture(.init(color: .black, isLive: true)))
+        #expect(view(camera, recorder).isLive)
+        var unavailable = camera
+        unavailable.isUnavailable = true
+        #expect(!view(unavailable, recorder).isLive)
+        #expect(!view(.init(content: .picture(.init(color: .black))), recorder).isLive)
+        #expect(!view(.init(content: .fill(.init(value: "On"))), recorder).isLive)
+    }
+
+    @Test func theCameraErrorStateOpensAndClosesItsDetails() {
+        var retries = 0
+        let view = WatchCameraStreamErrorView(details: "HLS stream unavailable") { retries += 1 }
+        view.toggleDetails()
+        view.onRetry()
+        #expect(retries == 1)
+    }
+
     @Test func everyButtonReportsItsAction() {
         let recorder = Recorder()
         let record: (WatchEntityAction) -> Void = { recorder.actions.append($0) }
