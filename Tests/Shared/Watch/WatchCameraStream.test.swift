@@ -6,12 +6,21 @@ import Testing
 /// the server at.
 struct WatchCameraStreamTests {
     private let baseURL = URL(string: "https://homeassistant.invalid:8123")!
-    private var connection: ConnectionInfo
-
-    init() {
-        ServerFixture.reset()
-        self.connection = ServerFixture.standard.info.connection
-    }
+    /// A connection of the test's own: the shared server fixture is changed by suites that may run
+    /// beside this one.
+    private var connection = ConnectionInfo(
+        externalURL: URL(string: "https://homeassistant.invalid:8123"),
+        internalURL: nil,
+        cloudhookURL: nil,
+        remoteUIURL: nil,
+        webhookID: "webhook",
+        webhookSecret: nil,
+        internalSSIDs: nil,
+        internalHardwareAddresses: nil,
+        isLocalPushEnabled: false,
+        securityExceptions: .init(),
+        connectionAccessSecurityLevel: .undefined
+    )
 
     private func response(hlsPath: String?) throws -> StreamCameraResponse {
         var json: [String: Any] = ["mjpeg_path": "/api/camera_proxy_stream/camera.front_door"]

@@ -43,6 +43,7 @@ public struct WatchCameraStreamErrorView: View {
                     Button(action: onRetry) {
                         HStack(spacing: 6 * scale) {
                             Image(systemSymbol: .arrowClockwise)
+                                .accessibilityHidden(true)
                             Text(verbatim: L10n.Extensions.NotificationContent.ErrorState.retry)
                         }
                         .font(.system(size: 16 * scale, weight: .semibold))

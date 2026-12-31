@@ -43,8 +43,11 @@ final class WatchCameraMJPEGPlayerModel: ObservableObject {
         let streamer = api.VideoStreamer()
         self.streamer = streamer
         let url = WatchCameraStream.mjpegURL(baseURL: baseURL, cameraEntityId: cameraEntityId)
-        streamer.streamImages(fromURL: url) { [weak self] image, error in
-            Task { @MainActor [weak self] in
+        // The streamer keeps this callback, so holding the streamer in it would keep both alive
+        // after the model has let go of them.
+        streamer.streamImages(fromURL: url) { [weak self, weak streamer] image, error in
+            Task { @MainActor [weak self, weak streamer] in
+                guard let streamer else { return }
                 self?.received(image: image, error: error, from: streamer)
             }
         }
